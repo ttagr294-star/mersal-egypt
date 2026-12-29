@@ -1,4 +1,3 @@
-
 name: Build Android APK
 
 on:
@@ -10,7 +9,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,29 +18,27 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Install dependencies
+        run: npm install
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies
-        run: npm install
-
       - name: Add Android platform
-        run: if [ ! -d "android" ]; then npx cap add android; fi
+        run: npx cap add android
 
       - name: Sync web assets
         run: npx cap sync android
 
       - name: Build debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: mersal-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
